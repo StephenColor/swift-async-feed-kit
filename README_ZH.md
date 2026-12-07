@@ -1,0 +1,102 @@
+# AsyncFeedKit
+
+**UIKit 的零卡顿 Feed 引擎** —— 后台 CoreText 排版、ImageIO 精确下采样、单飞解码池、RunLoop 批量提交 cell 更新。纯 Swift，仅 UIKit，无 SwiftUI，零第三方依赖。
+
+![AsyncFeedKit](assets/banner.svg)
+
+> **价格：$2.90** —— 一次性商业授权，Gumroad 购买（上架后补链接）。
+
+---
+
+## 它解决什么
+
+普通 UIKit Feed cell 在用户拖动时会在主线程做四件昂贵的事：
+
+| 主线程开销 | AsyncFeedKit 的做法 |
+|---|---|
+| 用 `boundingRect` / `sizeThatFits` 同步量文本 | 在 detached task 里用 CoreText 量好，交付不可变 `FeedLayoutSnapshot` |
+| 在 cell 里解 4000 × 3000 JPEG（≈48 MB 位图） | ImageIO 直接产出目标尺寸缩略图，全尺寸位图从不出现 |
+| 十个 cell 请求同一张头像 → 解码十次 | 单飞：`(key, pixelSize, scale)` 相同只解一次 |
+| 每个回调立刻碰 UIKit | 合并到一轮 RunLoop，并带每轮预算 |
+
+## 四大模块
+
+![架构图](assets/pipeline.png)
+
+**`AsyncLayoutEngine`**（actor）
+正文、媒体（按宽高比 + 最大高度钳制）、流式标签、RTL 流式、Dynamic Type（主线程解析字号后传入），再加 generation token：宽度或字号变化后，旧 frame 会被拒绝而不是发布。并发上限 + 快照缓存。
+
+**`ImageDecodePool`**（`@unchecked Sendable` 类，内部 actor 管状态）
+`CGImageSourceCreateThumbnailAtIndex` 配合 `kCGImageSourceThumbnailMaxPixelSize` 与 `kCGImageSourceShouldCacheImmediately`；单飞合并；优先级 + 限流；最后一个等待者离开即取消；双层字节预算 LRU，内存警告自动清空。
+
+**`RunLoopTransactionScheduler`**
+`CFRunLoopObserver` 监听 `.beforeWaiting`（common modes），每轮把 main-actor 事务一次性提交，按 key 合并，同一 cell 只更新一次。
+
+**UIKit 接入层**
+`FeedCollectionAdapter`（diffable data source + 预取）、`AsyncFeedCell`（直接套用快照 frame，高度由快照给出）、`FeedFPSMonitor`（`CADisplayLink` + `os_signpost` 掉帧统计）、`FeedShowcaseViewController`（完整纯代码演示页，合成数据，无 storyboard、无网络）。
+
+## 屏幕截图
+
+<table>
+<tr>
+<td><img src="assets/screen-feed-light.png" width="300" alt="演示 Feed，浅色"></td>
+<td><img src="assets/screen-feed-dark.png" width="300" alt="演示 Feed，深色"></td>
+</tr>
+<tr>
+<td align="center"><sub><code>FeedShowcaseViewController</code> —— 浅色</sub></td>
+<td align="center"><sub><code>FeedShowcaseViewController</code> —— 深色</sub></td>
+</tr>
+</table>
+
+两屏均为包内自带演示：合成内容、合成图片，无网络、无 storyboard。底部胶囊是 `FeedFPSMonitor` 输出的帧率、掉帧数与最差帧耗时。
+
+![XCTMetric 基准](assets/benchmarks.png)
+
+## 已在 Apple 工具链上实测
+
+私有 CI 仓每次推送都会在 `macos-latest` 上用真实 iOS 模拟器跑 `xcodebuild test`，并开启 `-strict-concurrency=complete`：
+
+* `XCTest` 覆盖：并发一致性、取消、单飞合并、精确下采样尺寸、LRU 驱逐、内存警告清空、weak 释放、RTL、Dynamic Type、截断、RunLoop 批量、cell frame、diffable 预取
+* `XCTMetric`：`XCTClockMetric` + `XCTMemoryMetric` 基准
+
+### 最近一次实测
+
+| | |
+|---|---|
+| CI Run | `47843155824` — `conclusion: success`（`StephenColor/swift-kits-ci`） |
+| 工具链 | Xcode **26.6** · Apple Swift **6.3.3** · `macos-latest` + iOS Simulator |
+| 编译参数 | `-strict-concurrency=complete`、`-warnings-as-errors` → **Swift 警告 0 条** |
+| 测试 | **56 个 XCTest 用例，0 失败**，耗时 3.32 秒 |
+
+| `XCTMetric` 基准 | 实测 |
+|---|---|
+| 150 条内容、4 路并行排版 | 平均 **8 ms**（6.6–9.5 ms），内存峰值 33.9 MB |
+| 4000 × 2000 → 900 px ImageIO 解码 | 平均 **12 ms**（9.3–14.6 ms），内存峰值 33.8 MB |
+
+以上为 GitHub macOS arm64 runner 上的模拟器实测，用于回归对比，不代表任意真机表现。
+
+
+## 环境要求
+
+* iOS 15.0+
+* Swift 5.9+（兼容 Xcode 16 与 Swift 6 编译器）
+* 仅 UIKit —— 本套件刻意**不含 SwiftUI**
+* 零第三方依赖
+
+## 交付内容
+
+* Swift 包源码（`Sources/AsyncFeedKit`，16 个文件）
+* 56 个 XCTest 用例 + 性能基准
+* 中英文文档
+* 商业授权
+
+## 授权与价格
+
+Gumroad **$2.90**，一次性商业授权：可嵌入你自己拥有或为客户开发的任意数量 App；不得转售或再分发源码，也不得作为模板/套件/SDK 重新打包出售。
+
+
+详见 [`LICENSE-COMMERCIAL.md`](LICENSE-COMMERCIAL.md)。
+
+---
+
+本仓库是公开展示页，只包含文档、架构图与营销素材，**不含任何 `.swift` 源码**。源码通过购买链接交付。

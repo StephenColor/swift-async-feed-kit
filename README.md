@@ -1,0 +1,104 @@
+# AsyncFeedKit
+
+**A zero-hitch feed engine for UIKit** — background CoreText layout, ImageIO downsampling, single-flight decode pooling and run-loop batched cell updates. Pure Swift, UIKit only, no SwiftUI, no dependencies.
+
+![AsyncFeedKit](assets/banner.svg)
+
+> **Price: $2.90** — one-time commercial license. Buy on Gumroad (link added at launch).
+
+---
+
+## What it solves
+
+A UIKit feed cell normally does four expensive things on the main thread while the user is dragging:
+
+| Main-thread cost | What AsyncFeedKit does instead |
+|---|---|
+| Text measured with `boundingRect` / `sizeThatFits` | Measured with CoreText in a detached task, delivered as an immutable `FeedLayoutSnapshot` |
+| 4000 × 3000 JPEG decoded in the cell (≈48 MB bitmap) | ImageIO produces an exact-size thumbnail; the full bitmap never exists |
+| Ten cells requesting the same avatar → ten decodes | Single-flight: one decode per `(key, pixelSize, scale)` |
+| Every completion touches UIKit immediately | Coalesced into one run-loop turn with a per-turn budget |
+
+## The four modules
+
+![Architecture](assets/pipeline.png)
+
+**`AsyncLayoutEngine`** (actor)
+CoreText measurement for text, media frames from the aspect ratio (with a max-height clamp), flowing tag chips, RTL flow, Dynamic Type resolved on the main actor before layout, plus generation tokens that reject stale frames after a width or font-size change. Bounded parallelism and a snapshot cache.
+
+**`ImageDecodePool`** (`@unchecked Sendable` class, actor-backed state)
+`CGImageSourceCreateThumbnailAtIndex` with `kCGImageSourceThumbnailMaxPixelSize` and `kCGImageSourceShouldCacheImmediately`; single-flight request coalescing; priority-ordered, bounded decoding; cancellation when the last waiter leaves; two-tier byte-budget LRU that purges itself on memory warnings.
+
+**`RunLoopTransactionScheduler`**
+A `CFRunLoopObserver` on `.beforeWaiting` (common modes) that drains main-actor transactions once per turn, coalescing by key so one cell gets one update.
+
+**UIKit integration**
+`FeedCollectionAdapter` (diffable data source + prefetching), `AsyncFeedCell` (renders snapshot frames, reports height from the snapshot), `FeedFPSMonitor` (`CADisplayLink` + `os_signpost` dropped-frame statistics), and `FeedShowcaseViewController` — a complete pure-code demo screen with generated content, no storyboard and no network.
+
+## Screenshots
+
+<table>
+<tr>
+<td><img src="assets/screen-feed-light.png" width="300" alt="Demo feed, light mode"></td>
+<td><img src="assets/screen-feed-dark.png" width="300" alt="Demo feed, dark mode"></td>
+</tr>
+<tr>
+<td align="center"><sub><code>FeedShowcaseViewController</code> — light</sub></td>
+<td align="center"><sub><code>FeedShowcaseViewController</code> — dark</sub></td>
+</tr>
+</table>
+
+Both screens are the bundled demo: generated content, generated photos, no network,
+no storyboard. The pill at the bottom is `FeedFPSMonitor` reporting frames per second,
+dropped frames and the worst frame duration.
+
+![XCTMetric baselines](assets/benchmarks.png)
+
+## Verified on Apple tooling
+
+Every push to the private CI repository runs `xcodebuild test` on `macos-latest` against a real iOS Simulator, with `-strict-concurrency=complete`:
+
+* `XCTest` suite covering concurrency determinism, cancellation, single-flight collapse, exact downsample sizes, LRU eviction, memory-warning purge, weak teardown, RTL, Dynamic Type, truncation, run-loop batching, cell frames and diffable prefetching
+* `XCTMetric` baselines with `XCTClockMetric` and `XCTMemoryMetric`
+
+### Latest verified run
+
+| | |
+|---|---|
+| CI run | `47843155824` — `conclusion: success` (`StephenColor/swift-kits-ci`) |
+| Toolchain | Xcode **26.6** · Apple Swift **6.3.3** · `macos-latest` + iOS Simulator |
+| Compiler flags | `-strict-concurrency=complete`, `-warnings-as-errors` → **zero Swift warnings** |
+| Tests | **56 XCTest cases, 0 failures** in 3.32 s |
+
+| `XCTMetric` baseline | Measured |
+|---|---|
+| 150 items, 4-way parallel layout | **8 ms** average (6.6–9.5 ms), peak memory 33.9 MB |
+| 4000 × 2000 → 900 px ImageIO decode | **12 ms** average (9.3–14.6 ms), peak memory 33.8 MB |
+
+Simulator measurements on GitHub's macOS arm64 runner: useful for regression tracking, not a promise for every device.
+
+
+## Requirements
+
+* iOS 15.0+
+* Swift 5.9+ (works with Xcode 16 and the Swift 6 compiler)
+* UIKit — this kit deliberately contains **no SwiftUI**
+* No third-party dependencies
+
+## What you get
+
+* Swift package source (`Sources/AsyncFeedKit`, 16 files)
+* 56 XCTest cases and performance benchmarks
+* English + Chinese documentation
+* Commercial license
+
+## License & pricing
+
+**$2.90** on Gumroad, one-time, commercial license: ship it inside unlimited apps you own or build for clients. No resale or redistribution of the source itself, and it may not be repackaged as a template, kit or SDK.
+
+
+See [`LICENSE-COMMERCIAL.md`](LICENSE-COMMERCIAL.md).
+
+---
+
+This repository is the public showcase. It contains documentation, diagrams and marketing material — **no `.swift` source files**. The source ships through the purchase link.

@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="600" viewBox="0 0 1400 600" role="img" aria-label="AsyncFeedKit pipeline: the adapter enqueues coalesced updates into the run loop scheduler, the scheduler updates the cell once per turn, and the cell renders pre-computed frames while the layout engine and ImageIO decode pool work in the background.">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0a0f1e"/>
+      <stop offset="1" stop-color="#121a33"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#7c88b6"/>
+    </marker>
+    <style>
+      .title { font: 600 24px -apple-system, "SF Pro Display", "Helvetica Neue", Arial, sans-serif; fill: #eef1ff; }
+      .sub { font: 400 14px -apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif; fill: #98a2c8; }
+      .lane { font: 700 11px -apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif; fill: #6d78a3; letter-spacing: 1.6px; }
+      .boxTitle { font: 600 16px -apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif; fill: #eef1ff; }
+      .boxText { font: 400 12.5px -apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif; fill: #a9b3d6; }
+      .mono { font: 500 11.5px "SF Mono", Menlo, monospace; fill: #7ee0d6; }
+      .label { font: 500 11px -apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif; fill: #8d97bd; }
+      .edge { stroke: #7c88b6; stroke-width: 1.5; fill: none; marker-end: url(#arrow); }
+      .dash { stroke: #3d4b78; stroke-width: 1.2; stroke-dasharray: 5 6; fill: none; }
+    </style>
+  </defs>
+
+  <rect width="1400" height="600" rx="20" fill="url(#bg)"/>
+  <rect x="0.5" y="0.5" width="1399" height="599" rx="20" fill="none" stroke="#232c4d"/>
+
+  <text x="56" y="62" class="title">AsyncFeedKit — frame pipeline</text>
+  <text x="56" y="88" class="sub">The main thread only ever applies frames that were already measured off-thread.</text>
+
+  <!-- MAIN LANE -->
+  <text x="56" y="140" class="lane">MAIN THREAD</text>
+  <line x1="160" y1="136" x2="1344" y2="136" stroke="#232c4d"/>
+
+  <rect x="56" y="156" width="300" height="118" rx="12" fill="#17203f" stroke="#2c3a68"/>
+  <text x="76" y="186" class="boxTitle">FeedCollectionAdapter</text>
+  <text x="76" y="208" class="boxText">diffable data source + prefetch</text>
+  <text x="76" y="226" class="boxText">schedules layout &amp; decode</text>
+  <text x="76" y="250" class="mono">apply(items:)</text>
+
+  <rect x="420" y="156" width="300" height="118" rx="12" fill="#17203f" stroke="#2c3a68"/>
+  <text x="440" y="186" class="boxTitle">TransactionScheduler</text>
+  <text x="440" y="208" class="boxText">CFRunLoopObserver .beforeWaiting</text>
+  <text x="440" y="226" class="boxText">coalesces per cell, per-turn budget</text>
+  <text x="440" y="250" class="mono">enqueue(_, key: itemID)</text>
+
+  <rect x="784" y="156" width="300" height="118" rx="12" fill="#17203f" stroke="#2c3a68"/>
+  <text x="804" y="186" class="boxTitle">AsyncFeedCell</text>
+  <text x="804" y="208" class="boxText">applies snapshot frames directly</text>
+  <text x="804" y="226" class="boxText">reports height from the snapshot</text>
+  <text x="804" y="250" class="mono">configure(with:image:)</text>
+
+  <rect x="1148" y="156" width="196" height="118" rx="12" fill="#17203f" stroke="#2c3a68"/>
+  <text x="1166" y="186" class="boxTitle">FPSMonitor</text>
+  <text x="1166" y="208" class="boxText">CADisplayLink</text>
+  <text x="1166" y="226" class="boxText">dropped frames</text>
+  <text x="1166" y="250" class="mono">os_signpost</text>
+
+  <path class="edge" d="M 356 215 L 412 215"/>
+  <text x="362" y="203" class="label">enqueue</text>
+  <path class="edge" d="M 720 215 L 776 215"/>
+  <text x="722" y="203" class="label">1 touch / turn</text>
+  <path class="edge" d="M 1084 215 L 1140 215"/>
+  <text x="1090" y="203" class="label">report</text>
+
+  <!-- BACKGROUND LANE -->
+  <text x="56" y="330" class="lane">BACKGROUND</text>
+  <line x1="160" y1="326" x2="1344" y2="326" stroke="#232c4d"/>
+
+  <rect x="56" y="346" width="446" height="150" rx="12" fill="#101d36" stroke="#2c4a6b"/>
+  <text x="76" y="376" class="boxTitle">AsyncLayoutEngine</text>
+  <text x="76" y="400" class="boxText">CoreText measurement in detached tasks</text>
+  <text x="76" y="420" class="boxText">text · media aspect ratio · flowing tag chips · RTL</text>
+  <text x="76" y="440" class="boxText">Dynamic Type resolved on main before layout</text>
+  <text x="76" y="464" class="mono">actor · generation tokens · Sendable snapshots</text>
+
+  <rect x="536" y="346" width="446" height="150" rx="12" fill="#101d36" stroke="#2c4a6b"/>
+  <text x="556" y="376" class="boxTitle">ImageDecodePool</text>
+  <text x="556" y="400" class="boxText">ImageIO downsampling to the exact pixel size</text>
+  <text x="556" y="420" class="boxText">single flight · priority · cancellation</text>
+  <text x="556" y="440" class="boxText">two-tier byte-budget LRU · memory-warning purge</text>
+  <text x="556" y="464" class="mono">100 concurrent requests → 1 decode</text>
+
+  <path class="edge" d="M 206 274 L 206 338"/>
+  <text x="214" y="312" class="label">layout requests</text>
+
+  <path class="edge" d="M 502 421 L 528 421"/>
+  <path class="edge" d="M 759 346 L 759 300 L 934 300 L 934 282"/>
+
+  <text x="1006" y="404" class="boxTitle">Guarantees</text>
+  <text x="1006" y="428" class="boxText">no synchronous measurement in a cell</text>
+  <text x="1006" y="448" class="boxText">no full-resolution bitmap retained</text>
+  <text x="1006" y="468" class="boxText">no stale frames after a width change</text>
+
+  <line x1="56" y1="536" x2="1344" y2="536" stroke="#232c4d"/>
+  <text x="56" y="562" class="sub">iOS 15+ · Swift 5.9+ · UIKit only · zero dependencies · strict-concurrency clean · tested on an iOS Simulator with xcodebuild</text>
+</svg>
