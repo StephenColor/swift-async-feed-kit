@@ -4,7 +4,7 @@
 
 ![AsyncFeedKit](assets/banner.svg)
 
-> **Price: $2.90** — one-time commercial license. Buy on Gumroad (link added at launch).
+> **$2.90** — one-time commercial license. [Buy on Gumroad](https://stephencolor.gumroad.com/l/swift-async-feed-kit).
 
 ---
 
@@ -94,7 +94,7 @@ Simulator measurements on GitHub's macOS arm64 runner: useful for regression tra
 
 ## License & pricing
 
-**$2.90** on Gumroad, one-time, commercial license: ship it inside unlimited apps you own or build for clients. No resale or redistribution of the source itself, and it may not be repackaged as a template, kit or SDK.
+**$2.90** on [Gumroad](https://stephencolor.gumroad.com/l/swift-async-feed-kit), one-time, commercial license: ship it inside unlimited apps you own or build for clients. No resale or redistribution of the source itself, and it may not be repackaged as a template, kit or SDK.
 
 
 See [`LICENSE-COMMERCIAL.md`](LICENSE-COMMERCIAL.md).

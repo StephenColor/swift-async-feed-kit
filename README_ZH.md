@@ -4,7 +4,7 @@
 
 ![AsyncFeedKit](assets/banner.svg)
 
-> **价格：$2.90** —— 一次性商业授权，Gumroad 购买（上架后补链接）。
+> **价格：$2.90** —— 一次性商业授权，[Gumroad 购买](https://stephencolor.gumroad.com/l/swift-async-feed-kit)。
 
 ---
 
@@ -92,7 +92,7 @@
 
 ## 授权与价格
 
-Gumroad **$2.90**，一次性商业授权：可嵌入你自己拥有或为客户开发的任意数量 App；不得转售或再分发源码，也不得作为模板/套件/SDK 重新打包出售。
+[Gumroad](https://stephencolor.gumroad.com/l/swift-async-feed-kit) **$2.90**，一次性商业授权：可嵌入你自己拥有或为客户开发的任意数量 App；不得转售或再分发源码，也不得作为模板/套件/SDK 重新打包出售。
 
 
 详见 [`LICENSE-COMMERCIAL.md`](LICENSE-COMMERCIAL.md)。
