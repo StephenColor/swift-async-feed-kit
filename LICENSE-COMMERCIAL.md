@@ -1,7 +1,7 @@
 # AsyncFeedKit — Commercial License
 
 **Product:** AsyncFeedKit (`swift-async-feed-kit`)
-**Price:** US$2.90 (Gumroad, one-time). Codester listing, when published: US$10 back-end / US$15 front-end.
+**Price:** one-time purchase on Gumroad (currently US$2.90).
 **Copyright:** © 2026 StephenColor. All rights reserved.
 
 This license is granted to the individual or company that purchased the product
@@ -59,9 +59,8 @@ toolchain and are not a guarantee for every app.
 
 ## 5. Refunds
 
-Refunds follow the marketplace policy of the store the license was bought from
-(Gumroad or Codester). Asking for a refund ends this license; delete all copies
-of the source afterwards.
+Refunds follow the marketplace policy of the store the license was bought from.
+Asking for a refund ends this license; delete all copies of the source afterwards.
 
 ## 6. Termination
 
