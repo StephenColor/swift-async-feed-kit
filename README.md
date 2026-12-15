@@ -94,7 +94,7 @@ Simulator measurements on GitHub's macOS arm64 runner: useful for regression tra
 
 ## License & pricing
 
-**$2.90** on [Gumroad](https://stephencolor.gumroad.com/l/swift-async-feed-kit), one-time, commercial license: ship it inside unlimited apps you own or build for clients. No resale or redistribution of the source itself, and it may not be repackaged as a template, kit or SDK.
+**$2.90** on [Gumroad](https://stephencolor.gumroad.com/l/swift-async-feed-kit) or **$15** on [Codester](https://www.codester.com/items/78752/), one-time, commercial license: ship it inside unlimited apps you own or build for clients. No resale or redistribution of the source itself, and it may not be repackaged as a template, kit or SDK.
 
 
 See [`LICENSE-COMMERCIAL.md`](LICENSE-COMMERCIAL.md).
@@ -102,3 +102,13 @@ See [`LICENSE-COMMERCIAL.md`](LICENSE-COMMERCIAL.md).
 ---
 
 This repository is the public showcase. It contains documentation, diagrams and marketing material — **no `.swift` source files**. The source ships through the purchase link.
+
+## The rest of the series
+
+Three UIKit kits, same rules — pure Swift, no SwiftUI, no third-party dependencies, every number measured by `XCTMetric` on `macos-latest`, and `$2.90` each on Gumroad or `$15` on Codester:
+
+| Kit | What it is | Buy |
+| --- | --- | --- |
+| **AsyncFeedKit** | Background CoreText layout, ImageIO downsampling and a single-flight decode pool for feeds that must not hitch. | [Gumroad](https://stephencolor.gumroad.com/l/swift-async-feed-kit) · [Codester](https://www.codester.com/items/78752/) |
+| **TokenFlightKit** | One actor owns the token, the refresh flight and the keychain, so a hundred colliding `401`s cost one refresh. | [Gumroad](https://stephencolor.gumroad.com/l/swift-token-flight-kit) · [Codester](https://www.codester.com/items/78753/) |
+| **StreamTextKit** | Incremental TextKit 2 layout for token-by-token AI text: one block re-parsed, one write into the text storage. | [Gumroad](https://stephencolor.gumroad.com/l/swift-stream-text-kit) · [Codester](https://www.codester.com/items/79097/) |
