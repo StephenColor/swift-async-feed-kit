@@ -30,7 +30,7 @@ CoreText measurement for text, media frames from the aspect ratio (with a max-he
 `CGImageSourceCreateThumbnailAtIndex` with `kCGImageSourceThumbnailMaxPixelSize` and `kCGImageSourceShouldCacheImmediately`; single-flight request coalescing; priority-ordered, bounded decoding; cancellation when the last waiter leaves; two-tier byte-budget LRU that purges itself on memory warnings.
 
 **`RunLoopTransactionScheduler`**
-A `CFRunLoopObserver` on `.beforeWaiting` (common modes) that drains main-actor transactions once per turn, coalescing by key so one cell gets one update.
+A `CFRunLoopObserver` on `.beforeWaiting` (common modes) that drains main-actor transactions once per turn, coalescing by key so one cell gets one update. Since 1.1.0 each turn is bounded by a count budget and an optional monotonic `timeBudgetPerTurn`, records a `StopReason` (`.countBudget`, `.timeBudget`, `.empty`, `.cancelled`), interleaves keyed and unkeyed work keyed-first so UI-critical keyed updates cannot be starved, and reports split metrics (`pendingKeyed` / `pendingUnkeyed`, `executedKeyed` / `executedUnkeyed`, `manualFlushes`, `lastStopReason`, `stopReasons`) alongside the original four counters.
 
 **UIKit integration**
 `FeedCollectionAdapter` (diffable data source + prefetching), `AsyncFeedCell` (renders snapshot frames, reports height from the snapshot), `FeedFPSMonitor` (`CADisplayLink` + `os_signpost` dropped-frame statistics), and `FeedShowcaseViewController` — a complete pure-code demo screen with generated content, no storyboard and no network.
@@ -56,26 +56,26 @@ dropped frames and the worst frame duration.
 
 ## Verified on Apple tooling
 
-Every push to the private CI repository runs `xcodebuild test` on `macos-latest` against a real iOS Simulator, with `-strict-concurrency=complete`:
+The package is built and tested on a Codemagic `mac_mini_m2` Mac with a real iOS Simulator and `xcodebuild test`, using `-strict-concurrency=complete` and warnings as errors:
 
-* `XCTest` suite covering concurrency determinism, cancellation, single-flight collapse, exact downsample sizes, LRU eviction, memory-warning purge, weak teardown, RTL, Dynamic Type, truncation, run-loop batching, cell frames and diffable prefetching
+* `XCTest` suite covering concurrency determinism, cancellation, single-flight collapse, exact downsample sizes, LRU eviction, memory-warning purge, weak teardown, RTL, Dynamic Type, truncation, run-loop batching, fair keyed/unkeyed interleaving, count and time budgets, stop reasons, cell frames and diffable prefetching
 * `XCTMetric` baselines with `XCTClockMetric` and `XCTMemoryMetric`
 
 ### Latest verified run
 
 | | |
 |---|---|
-| CI run | `47843155824` — `conclusion: success` (`StephenColor/swift-kits-ci`) |
-| Toolchain | Xcode **26.6** · Apple Swift **6.3.3** · `macos-latest` + iOS Simulator |
-| Compiler flags | `-strict-concurrency=complete`, `-warnings-as-errors` → **zero Swift warnings** |
-| Tests | **56 XCTest cases, 0 failures** in 3.32 s |
+| Build | Codemagic `ios-async-feed-kit` · `6b2b2e01dc17191633db9f97` — `finished` / `TEST SUCCEEDED` (commit `60c9ffc`) |
+| Toolchain | Xcode **27.2** · `mac_mini_m2` Mac + iOS Simulator |
+| Compiler flags | `SWIFT_STRICT_CONCURRENCY=complete`, `SWIFT_TREAT_WARNINGS_AS_ERRORS=YES` → **0 Swift warnings / errors** |
+| Tests | **62 XCTest cases, 0 failures** in 7.4 s |
 
-| `XCTMetric` baseline | Measured |
+| `XCTMetric` baseline | Measured (5 runs) |
 |---|---|
-| 150 items, 4-way parallel layout | **8 ms** average (6.6–9.5 ms), peak memory 33.9 MB |
-| 4000 × 2000 → 900 px ImageIO decode | **12 ms** average (9.3–14.6 ms), peak memory 33.8 MB |
+| 150 items, 4-way parallel layout | **15 ms** average (10.7–21.5 ms), peak memory 29.0 MB |
+| 4000 × 2000 → 900 px ImageIO decode | **13 ms** average (10.1–18.1 ms), peak memory 31.1 MB |
 
-Simulator measurements on GitHub's macOS arm64 runner: useful for regression tracking, not a promise for every device.
+Simulator measurements on a Codemagic `mac_mini_m2` runner: useful for regression tracking, not a promise for every device.
 
 
 ## Requirements
@@ -88,7 +88,7 @@ Simulator measurements on GitHub's macOS arm64 runner: useful for regression tra
 ## What you get
 
 * Swift package source (`Sources/AsyncFeedKit`, 16 files)
-* 56 XCTest cases and performance benchmarks
+* 62 XCTest cases and performance benchmarks
 * English + Chinese documentation
 * Commercial license
 

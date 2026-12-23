@@ -30,7 +30,7 @@
 `CGImageSourceCreateThumbnailAtIndex` 配合 `kCGImageSourceThumbnailMaxPixelSize` 与 `kCGImageSourceShouldCacheImmediately`；单飞合并；优先级 + 限流；最后一个等待者离开即取消；双层字节预算 LRU，内存警告自动清空。
 
 **`RunLoopTransactionScheduler`**
-`CFRunLoopObserver` 监听 `.beforeWaiting`（common modes），每轮把 main-actor 事务一次性提交，按 key 合并，同一 cell 只更新一次。
+`CFRunLoopObserver` 监听 `.beforeWaiting`（common modes），每轮把 main-actor 事务一次性提交，按 key 合并，同一 cell 只更新一次。1.1.0 起每轮受条数预算与可选的单调 `timeBudgetPerTurn` 约束，记录 `StopReason`（`.countBudget`、`.timeBudget`、`.empty`、`.cancelled`），keyed 与 unkeyed 按 keyed 优先交替执行、UI 关键的 keyed 更新不会被饿死，并在原有四个计数之外给出拆分指标（`pendingKeyed` / `pendingUnkeyed`、`executedKeyed` / `executedUnkeyed`、`manualFlushes`、`lastStopReason`、`stopReasons`）。
 
 **UIKit 接入层**
 `FeedCollectionAdapter`（diffable data source + 预取）、`AsyncFeedCell`（直接套用快照 frame，高度由快照给出）、`FeedFPSMonitor`（`CADisplayLink` + `os_signpost` 掉帧统计）、`FeedShowcaseViewController`（完整纯代码演示页，合成数据，无 storyboard、无网络）。
@@ -54,26 +54,26 @@
 
 ## 已在 Apple 工具链上实测
 
-私有 CI 仓每次推送都会在 `macos-latest` 上用真实 iOS 模拟器跑 `xcodebuild test`，并开启 `-strict-concurrency=complete`：
+套件在 Codemagic 的 `mac_mini_m2` Mac 上用真实 iOS 模拟器跑 `xcodebuild test`，并开启 `-strict-concurrency=complete` 与警告即错误：
 
-* `XCTest` 覆盖：并发一致性、取消、单飞合并、精确下采样尺寸、LRU 驱逐、内存警告清空、weak 释放、RTL、Dynamic Type、截断、RunLoop 批量、cell frame、diffable 预取
+* `XCTest` 覆盖：并发一致性、取消、单飞合并、精确下采样尺寸、LRU 驱逐、内存警告清空、weak 释放、RTL、Dynamic Type、截断、RunLoop 批量、keyed/unkeyed 公平交错、条数与时间预算、停止原因、cell frame、diffable 预取
 * `XCTMetric`：`XCTClockMetric` + `XCTMemoryMetric` 基准
 
 ### 最近一次实测
 
 | | |
 |---|---|
-| CI Run | `47843155824` — `conclusion: success`（`StephenColor/swift-kits-ci`） |
-| 工具链 | Xcode **26.6** · Apple Swift **6.3.3** · `macos-latest` + iOS Simulator |
-| 编译参数 | `-strict-concurrency=complete`、`-warnings-as-errors` → **Swift 警告 0 条** |
-| 测试 | **56 个 XCTest 用例，0 失败**，耗时 3.32 秒 |
+| Build | Codemagic `ios-async-feed-kit` · `6b2b2e01dc17191633db9f97` — `finished` / `TEST SUCCEEDED`（commit `60c9ffc`） |
+| 工具链 | Xcode **27.2** · `mac_mini_m2` Mac + iOS Simulator |
+| 编译参数 | `SWIFT_STRICT_CONCURRENCY=complete`、`SWIFT_TREAT_WARNINGS_AS_ERRORS=YES` → **Swift 警告 / 错误 0 条** |
+| 测试 | **62 个 XCTest 用例，0 失败**，耗时 7.4 秒 |
 
-| `XCTMetric` 基准 | 实测 |
+| `XCTMetric` 基准 | 实测（5 次） |
 |---|---|
-| 150 条内容、4 路并行排版 | 平均 **8 ms**（6.6–9.5 ms），内存峰值 33.9 MB |
-| 4000 × 2000 → 900 px ImageIO 解码 | 平均 **12 ms**（9.3–14.6 ms），内存峰值 33.8 MB |
+| 150 条内容、4 路并行排版 | 平均 **15 ms**（10.7–21.5 ms），内存峰值 29.0 MB |
+| 4000 × 2000 → 900 px ImageIO 解码 | 平均 **13 ms**（10.1–18.1 ms），内存峰值 31.1 MB |
 
-以上为 GitHub macOS arm64 runner 上的模拟器实测，用于回归对比，不代表任意真机表现。
+以上为 Codemagic `mac_mini_m2` runner 上的模拟器实测，用于回归对比，不代表任意真机表现。
 
 
 ## 环境要求
@@ -86,7 +86,7 @@
 ## 交付内容
 
 * Swift 包源码（`Sources/AsyncFeedKit`，16 个文件）
-* 56 个 XCTest 用例 + 性能基准
+* 62 个 XCTest 用例 + 性能基准
 * 中英文文档
 * 商业授权
 
