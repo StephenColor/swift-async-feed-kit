@@ -4,7 +4,7 @@
 
 ![AsyncFeedKit](assets/banner.svg)
 
-> **价格：$2.90** —— 一次性商业授权，[Gumroad 购买](https://stephencolor.gumroad.com/l/swift-async-feed-kit)。
+> **价格：$2.90** —— 一次性商业授权，[Gumroad 购买](https://stephencolor.gumroad.com/l/swift-async-feed-kit?utm_source=github&utm_medium=repo&utm_campaign=swift-async-feed-kit)。
 
 ---
 
@@ -92,7 +92,7 @@
 
 ## 授权与价格
 
-[Gumroad](https://stephencolor.gumroad.com/l/swift-async-feed-kit) **$2.90**，或 [Codester](https://www.codester.com/items/78752/) **$15**，一次性商业授权：可嵌入你自己拥有或为客户开发的任意数量 App；不得转售或再分发源码，也不得作为模板/套件/SDK 重新打包出售。
+[Gumroad](https://stephencolor.gumroad.com/l/swift-async-feed-kit?utm_source=github&utm_medium=repo&utm_campaign=swift-async-feed-kit) **$2.90**，或 [Codester](https://www.codester.com/items/78752/) **$15**，一次性商业授权：可嵌入你自己拥有或为客户开发的任意数量 App；不得转售或再分发源码，也不得作为模板/套件/SDK 重新打包出售。
 
 
 详见 [`LICENSE-COMMERCIAL.md`](LICENSE-COMMERCIAL.md)。
@@ -101,12 +101,14 @@
 
 本仓库是公开展示页，只包含文档、架构图与营销素材，**不含任何 `.swift` 源码**。源码通过购买链接交付。
 
-## 同系列另外两款
+## 同系列套件
 
-三款 UIKit 套件同一套规则：纯 Swift、不用 SwiftUI、零第三方依赖，每个数字都由 `macos-latest` 上的 `XCTMetric` 实测；Gumroad 各 `$2.90`，Codester 各 `$15`：
+五款 UIKit 套件同一套规则：纯 Swift、不用 SwiftUI、零第三方依赖，每个数字都由 `macos-latest` 上的 `XCTMetric` 实测；Gumroad 各 `$2.90`，Codester 各 `$15`：
 
 | 套件 | 是什么 | 购买 |
 | --- | --- | --- |
-| **AsyncFeedKit** | 后台 CoreText 排版、ImageIO 降采样与单飞解码池，让信息流不卡顿。 | [Gumroad](https://stephencolor.gumroad.com/l/swift-async-feed-kit) · [Codester](https://www.codester.com/items/78752/) |
-| **TokenFlightKit** | 一个 actor 掌管 token、刷新航班与钥匙串，一百个并发 `401` 只换一次 token。 | [Gumroad](https://stephencolor.gumroad.com/l/swift-token-flight-kit) · [Codester](https://www.codester.com/items/78753/) |
-| **StreamTextKit** | 面向逐 token AI 文本的 TextKit 2 增量排版：一个块重解析、一次写进文本存储。 | [Gumroad](https://stephencolor.gumroad.com/l/swift-stream-text-kit) · [Codester](https://www.codester.com/items/79097/) |
+| **AsyncFeedKit**（本套件） | 后台 CoreText 排版、ImageIO 降采样与单飞解码池，让信息流不卡顿。 | [Gumroad](https://stephencolor.gumroad.com/l/swift-async-feed-kit?utm_source=github&utm_medium=repo&utm_campaign=swift-async-feed-kit) · [Codester](https://www.codester.com/items/78752/) |
+| **TokenFlightKit** | 一个 actor 掌管 token、刷新航班与钥匙串，一百个并发 `401` 只换一次 token。 | [Gumroad](https://stephencolor.gumroad.com/l/swift-token-flight-kit?utm_source=github&utm_medium=repo&utm_campaign=swift-async-feed-kit) · [Codester](https://www.codester.com/items/78753/) |
+| **StreamTextKit** | 面向逐 token AI 文本的 TextKit 2 增量排版：一个块重解析、一次写进文本存储。 | [Gumroad](https://stephencolor.gumroad.com/l/swift-stream-text-kit?utm_source=github&utm_medium=repo&utm_campaign=swift-async-feed-kit) · [Codester](https://www.codester.com/items/79097/) |
+| **SyncQueueKit** | 离线优先的 iOS REST 写入队列：WAL 持久化、幂等重放、合并、退避与 409 冲突处理。 | [Gumroad](https://stephencolor.gumroad.com/l/swift-sync-queue-kit?utm_source=github&utm_medium=repo&utm_campaign=swift-async-feed-kit) |
+| **VoiceSessionKit** | iOS 实时语音会话引擎：会话状态机、打断策略、零分配 PCM 环形缓冲、vDSP 频谱、能量 VAD 与 UIKit 控件。 | [Gumroad](https://stephencolor.gumroad.com/l/swift-voice-session-kit?utm_source=github&utm_medium=repo&utm_campaign=swift-async-feed-kit) |
