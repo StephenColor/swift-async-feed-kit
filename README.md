@@ -105,7 +105,7 @@ This repository is the public showcase. It contains documentation, diagrams and 
 
 ## The series
 
-Five UIKit kits, same rules — pure Swift, no SwiftUI, no third-party dependencies, every number measured by `XCTMetric` on `macos-latest`, and `$2.90` each on Gumroad or `$15` on Codester:
+Six UIKit kits, same rules — pure Swift, no SwiftUI, no third-party dependencies, every number measured by `XCTMetric` on `macos-latest`, `$2.90` each on Gumroad, the first three also on Codester at `$15`:
 
 | Kit | What it is | Buy |
 | --- | --- | --- |
@@ -114,3 +114,4 @@ Five UIKit kits, same rules — pure Swift, no SwiftUI, no third-party dependenc
 | **StreamTextKit** | Incremental TextKit 2 layout for token-by-token AI text: one block re-parsed, one write into the text storage. | [Gumroad](https://stephencolor.gumroad.com/l/swift-stream-text-kit?utm_source=github&utm_medium=repo&utm_campaign=swift-async-feed-kit) · [Codester](https://www.codester.com/items/79097/) |
 | **SyncQueueKit** | Offline-first write queue for iOS REST apps: WAL durability, idempotent replay, coalescing, backoff and 409 conflicts. | [Gumroad](https://stephencolor.gumroad.com/l/swift-sync-queue-kit?utm_source=github&utm_medium=repo&utm_campaign=swift-async-feed-kit) |
 | **VoiceSessionKit** | Real-time voice session engine for iOS: session state machine, barge-in policies, zero-allocation PCM ring buffer, vDSP spectrum, energy VAD and UIKit controls. | [Gumroad](https://stephencolor.gumroad.com/l/swift-voice-session-kit?utm_source=github&utm_medium=repo&utm_campaign=swift-async-feed-kit) |
+| **ResumableUploadKit** | Resumable uploads that survive the network and the app being killed: actor coordinator with stale-result rejection, streaming chunk SHA-256/MD5/CRC-32, adaptive part sizing, dual-slot crash-safe manifests and a UIKit progress center. | [Gumroad](https://stephencolor.gumroad.com/l/swift-resumable-upload-kit?utm_source=github&utm_medium=repo&utm_campaign=swift-async-feed-kit) |
